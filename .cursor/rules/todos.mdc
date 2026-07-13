@@ -1,0 +1,41 @@
+---
+description: Manage the personal todo notepad in this repo
+alwaysApply: true
+---
+
+# 待办记事本规则
+
+本仓库维护一个个人待办记事本。用户用自然语言说「帮我记一下」「加个 todo」等时，按下列规则处理。
+
+## 数据位置
+
+- 结构化数据：`todos/todos.json`
+- 可读记事本：`todos/TODOS.md`
+- 添加脚本：`python3 scripts/add_todo.py --content "..." --ddl YYYY-MM-DD --importance high|medium|low`
+- 每日提醒预览：`python3 scripts/todo_reminder.py`
+
+## 必填字段
+
+每条 todo 至少包含：
+
+1. **content**：待办内容
+2. **ddl**：截止日期，格式 `YYYY-MM-DD`
+3. **importance**：`high` / `medium` / `low`
+
+可选：`notes`、`status`（默认 `pending`）
+
+## 对话添加流程
+
+1. 从用户话里提取 content、ddl、importance。缺了就简短追问，不要一次问太多。
+2. 中文日期如「5.30号 / 5月30日」：无年份时，若该月日尚未过去用当年，已过则用下一年。
+3. 用户未说重要性时，按紧迫度推断：有明确近 ddl → `high`；一般 → `medium`；可延后 → `low`，并告知用户。
+4. 用 `scripts/add_todo.py` 写入，或同时更新 `todos.json` 与 `TODOS.md`，保持两者一致。
+5. 回复确认：内容、DDL、重要性、ID。
+
+## 完成 / 取消
+
+用户说做完了或取消时，把对应条目的 `status` 改为 `done` 或 `cancelled`，并同步 `TODOS.md`。
+
+## 每日提醒
+
+自动化说明见 `.cursor/automations/daily-todo-reminder.md`。提醒脚本只列出 `status == pending` 的条目。
